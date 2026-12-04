@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Article } from "@/types/api";
 import { articleUrl } from "@/lib/format";
 
-// Yellow "Habari Mpya" strip under the header — the one place the
+// Red "Habari Mpya" strip under the header — the one place the
 // breaking accent colour is used (see tailwind.config.ts).
 export default function BreakingTicker({ articles }: { articles: Article[] }) {
   if (articles.length === 0) return null;
