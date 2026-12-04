@@ -5,12 +5,14 @@ import SectionHeader from "@/components/SectionHeader";
 import SearchBox from "@/components/SearchBox";
 
 interface Props {
-  searchParams: { q?: string; page?: string };
+  searchParams: Promise<{ q?: string; page?: string }>;
 }
 
-export function generateMetadata({ searchParams }: Props): Metadata {
-  const q = searchParams.q?.trim();
-  return { title: q ? `Matokeo ya "${q}"` : "Tafuta" };
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const q = (await searchParams).q?.trim();
+  // Result pages are thin/duplicate content: keep them out of the index
+  // but let crawlers follow the links to the stories.
+  return { title: q ? `Matokeo ya "${q}"` : "Tafuta", robots: { index: false, follow: true } };
 }
 
 // Server-rendered search results page. The actual filtering happens on the
@@ -19,10 +21,12 @@ export function generateMetadata({ searchParams }: Props): Metadata {
 // the road ahead" in the root ROADMAP for when this should graduate to a
 // real search engine).
 export default async function SearchPage({ searchParams }: Props) {
-  const q = searchParams.q?.trim() ?? "";
-  const page = Number(searchParams.page) || 1;
+  const sp = await searchParams;
+  const q = sp.q?.trim() ?? "";
+  const page = Number(sp.page) || 1;
 
-  const results = q ? await getPublishedArticles({ q, page, pageSize: 20 }) : null;
+  // Search results must not be cached across queries for long.
+  const results = q ? await getPublishedArticles({ q, page, pageSize: 20 }, 30) : null;
 
   return (
     <div>
@@ -48,7 +52,7 @@ export default async function SearchPage({ searchParams }: Props) {
           {results.data.length > 0 && (
             <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {results.data.map((article) => (
-                <ArticleCard key={article.id} article={article} />
+                <ArticleCard key={article.id} article={article} showSummary />
               ))}
             </div>
           )}

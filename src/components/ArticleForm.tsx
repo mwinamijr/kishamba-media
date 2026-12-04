@@ -7,7 +7,8 @@ import {
   useCreateArticleMutation,
   useUpdateArticleMutation,
 } from "@/lib/api";
-import type { Article, ContentBlock } from "@/types/api";
+import type { Article, ArticleType, ContentBlock } from "@/types/api";
+import { TYPE_LABELS } from "@/lib/format";
 import ImageUploader from "./ImageUploader";
 import Button from "./Button";
 
@@ -59,6 +60,12 @@ export default function ArticleForm({ mode, initial }: ArticleFormProps) {
   const [summary, setSummary] = useState(initial?.summary ?? "");
   const [dateline, setDateline] = useState(initial?.dateline ?? "");
   const [isBreaking, setIsBreaking] = useState(initial?.isBreaking ?? false);
+  const [type, setType] = useState<ArticleType>(initial?.type ?? "NEWS");
+  const [isFeatured, setIsFeatured] = useState(initial?.isFeatured ?? false);
+  const [isPremium, setIsPremium] = useState(initial?.isPremium ?? false);
+  const [featuredImageUrl, setFeaturedImageUrl] = useState(initial?.featuredImageUrl ?? "");
+  const [featuredImageCaption, setFeaturedImageCaption] = useState(initial?.featuredImageCaption ?? "");
+  const [videoUrl, setVideoUrl] = useState(initial?.videoUrl ?? "");
   const [categoryId, setCategoryId] = useState(initial?.category.id ?? "");
   const [tagsInput, setTagsInput] = useState(initial?.tags.map((t) => t.name).join(", ") ?? "");
   const [publishAt, setPublishAt] = useState(initial?.publishAt ? toDatetimeLocalValue(initial.publishAt) : "");
@@ -114,6 +121,17 @@ export default function ArticleForm({ mode, initial }: ArticleFormProps) {
       .map((t) => t.trim())
       .filter(Boolean);
 
+    // Presentation fields shared by create and edit. Empty strings are sent
+    // as null so clearing a field in the form actually clears it.
+    const extras = {
+      type,
+      isFeatured,
+      isPremium,
+      featuredImageUrl: featuredImageUrl || null,
+      featuredImageCaption: featuredImageCaption || null,
+      videoUrl: type === "VIDEO" ? videoUrl || null : null,
+    };
+
     try {
       if (mode === "create") {
         const article = await createArticle({
@@ -124,6 +142,7 @@ export default function ArticleForm({ mode, initial }: ArticleFormProps) {
           tagNames,
           dateline: dateline || undefined,
           isBreaking,
+          ...extras,
           publishAt: publishAt ? fromDatetimeLocalValue(publishAt) : undefined,
         }).unwrap();
         router.push(`/newsroom/${article.slug}/edit`);
@@ -136,6 +155,7 @@ export default function ArticleForm({ mode, initial }: ArticleFormProps) {
           categoryId,
           dateline: dateline || undefined,
           isBreaking,
+          ...extras,
           ...(requiresCorrectionNote ? { correctionNote } : { publishAt: publishAt ? fromDatetimeLocalValue(publishAt) : null }),
         }).unwrap();
         router.push("/newsroom");
@@ -213,10 +233,62 @@ export default function ArticleForm({ mode, initial }: ArticleFormProps) {
           />
         </label>
 
-        <label className="flex items-center gap-2 text-sm font-medium text-secondary-500">
-          <input type="checkbox" checked={isBreaking} onChange={(e) => setIsBreaking(e.target.checked)} />
-          Alama ya Breaking News
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-medium text-secondary-500">Aina ya habari</span>
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value as ArticleType)}
+            className="rounded border border-secondary-50 p-2 text-sm focus:border-primary-500 focus:outline-none"
+          >
+            {(Object.keys(TYPE_LABELS) as ArticleType[]).map((t) => (
+              <option key={t} value={t}>
+                {TYPE_LABELS[t]} ({t})
+              </option>
+            ))}
+          </select>
+          {type === "LIVE" && (
+            <span className="text-xs text-secondary-500">Baada ya kuhifadhi, ongeza matukio mubashara chini ya fomu hii.</span>
+          )}
         </label>
+
+        <div className="flex flex-col justify-end gap-2">
+          <label className="flex items-center gap-2 text-sm font-medium text-secondary-500">
+            <input type="checkbox" checked={isBreaking} onChange={(e) => setIsBreaking(e.target.checked)} />
+            Habari Mpya (Breaking — inaonekana kwenye ticker)
+          </label>
+          <label className="flex items-center gap-2 text-sm font-medium text-secondary-500">
+            <input type="checkbox" checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} />
+            Chaguo la Mhariri (inaongoza ukurasa wa mbele)
+          </label>
+          <label className="flex items-center gap-2 text-sm font-medium text-secondary-500">
+            <input type="checkbox" checked={isPremium} onChange={(e) => setIsPremium(e.target.checked)} />
+            Wanachama tu (aya 2 za kwanza zinaonekana kwa wote)
+          </label>
+        </div>
+
+        {type === "VIDEO" && (
+          <label className="flex flex-col gap-1 sm:col-span-2">
+            <span className="text-sm font-medium text-secondary-500">Kiungo cha video (YouTube au Vimeo)</span>
+            <input
+              type="url"
+              value={videoUrl}
+              onChange={(e) => setVideoUrl(e.target.value)}
+              placeholder="https://www.youtube.com/watch?v=…"
+              className="rounded border border-secondary-50 p-2 text-sm focus:border-primary-500 focus:outline-none"
+            />
+          </label>
+        )}
+
+        <div className="flex flex-col gap-2 sm:col-span-2">
+          <span className="text-sm font-medium text-secondary-500">Picha kuu (cover — inaonekana kwenye kadi na mitandao ya kijamii)</span>
+          <ImageUploader value={featuredImageUrl || undefined} onChange={setFeaturedImageUrl} articleId={initial?.id} />
+          <input
+            value={featuredImageCaption}
+            onChange={(e) => setFeaturedImageCaption(e.target.value)}
+            placeholder="Maelezo ya picha / mpiga picha"
+            className="rounded border border-secondary-50 p-2 text-sm focus:border-primary-500 focus:outline-none"
+          />
+        </div>
 
         {!requiresCorrectionNote && (
           <label className="flex flex-col gap-1 sm:col-span-2">

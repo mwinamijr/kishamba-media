@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import { getArticleBySlug } from "@/lib/server-api";
 import ArticleForm from "@/components/ArticleForm";
 import Badge from "@/components/Badge";
+import LiveUpdatesEditor from "@/components/LiveUpdatesEditor";
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `Hariri: ${params.slug}` };
+  return { title: `Hariri: ${(await params).slug}` };
 }
 
 // Server-fetches the article so the form loads with data already in place
@@ -22,7 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // so `forwardSession: true` here is required, not optional — without it
 // this 404s for anything short of PUBLISHED/CORRECTED.
 export default async function EditArticlePage({ params }: Props) {
-  const article = await getArticleBySlug(params.slug, 0, true).catch(() => null);
+  const { slug } = await params;
+  const article = await getArticleBySlug(slug, 0, true).catch(() => null);
   if (!article) notFound();
 
   return (
@@ -35,6 +37,11 @@ export default async function EditArticlePage({ params }: Props) {
       <div className="mt-6">
         <ArticleForm mode="edit" initial={article} />
       </div>
+      {article.type === "LIVE" && (
+        <div className="mt-10">
+          <LiveUpdatesEditor articleId={article.id} />
+        </div>
+      )}
     </div>
   );
 }

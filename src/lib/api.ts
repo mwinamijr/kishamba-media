@@ -7,6 +7,15 @@ import type {
   Category,
   Comment,
   ContentBlock,
+  LiveUpdate,
+  Ad,
+  ContactMessage,
+  MembershipPlans,
+  NewsletterIssue,
+  NewsletterSubscriber,
+  Payment,
+  PaymentMethod,
+  YoutubeVideo,
   Paginated,
   Role,
   Tag,
@@ -22,7 +31,7 @@ export const api = createApi({
     baseUrl: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api",
     credentials: "include", // sends the httpOnly session cookie set by the backend
   }),
-  tagTypes: ["Article", "Category", "TagTaxonomy", "Comment", "Me", "User", "Image"],
+  tagTypes: ["Article", "Category", "TagTaxonomy", "Comment", "Me", "User", "Image", "LiveUpdate", "Video", "Ad", "Contact", "Newsletter", "Payment", "Membership"],
   endpoints: (builder) => ({
     // --- Auth ---------------------------------------------------------
     getMe: builder.query<{ user: User }, void>({
@@ -193,6 +202,95 @@ export const api = createApi({
       invalidatesTags: (_r, _e, { articleId }) => [{ type: "Comment", id: articleId }],
     }),
 
+    // --- Live blogs ---------------------------------------------------------
+    getLiveUpdates: builder.query<LiveUpdate[], string>({
+      query: (articleId) => `/articles/${articleId}/live-updates`,
+      providesTags: (_r, _e, articleId) => [{ type: "LiveUpdate", id: articleId }],
+    }),
+    createLiveUpdate: builder.mutation<LiveUpdate, { articleId: string; title?: string; body: string; isPinned?: boolean }>({
+      query: ({ articleId, ...body }) => ({ url: `/articles/${articleId}/live-updates`, method: "POST", body }),
+      invalidatesTags: (_r, _e, { articleId }) => [{ type: "LiveUpdate", id: articleId }],
+    }),
+    deleteLiveUpdate: builder.mutation<{ message: string }, { articleId: string; id: string }>({
+      query: ({ articleId, id }) => ({ url: `/articles/${articleId}/live-updates/${id}`, method: "DELETE" }),
+      invalidatesTags: (_r, _e, { articleId }) => [{ type: "LiveUpdate", id: articleId }],
+    }),
+
+    // --- YouTube ---------------------------------------------------------
+    getVideosAdmin: builder.query<Paginated<YoutubeVideo>, number | void>({
+      query: (page) => ({ url: "/videos", params: { all: "true", pageSize: 24, page: page ?? 1 } }),
+      providesTags: [{ type: "Video", id: "LIST" }],
+    }),
+    syncVideos: builder.mutation<{ synced: number; skipped?: string }, void>({
+      query: () => ({ url: "/videos/sync", method: "POST" }),
+      invalidatesTags: [{ type: "Video", id: "LIST" }],
+    }),
+    setVideoHidden: builder.mutation<YoutubeVideo, { id: string; isHidden: boolean }>({
+      query: ({ id, isHidden }) => ({ url: `/videos/${id}`, method: "PATCH", body: { isHidden } }),
+      invalidatesTags: [{ type: "Video", id: "LIST" }],
+    }),
+    createArticleFromVideo: builder.mutation<{ id: string; slug: string; status: string }, { id: string; categoryId?: string; publish?: boolean }>({
+      query: ({ id, ...body }) => ({ url: `/videos/${id}/article`, method: "POST", body }),
+      invalidatesTags: [{ type: "Video", id: "LIST" }, { type: "Article", id: "LIST" }],
+    }),
+
+    // --- Ads ---------------------------------------------------------
+    getAds: builder.query<Ad[], void>({ query: () => "/ads", providesTags: [{ type: "Ad", id: "LIST" }] }),
+    saveAd: builder.mutation<Ad, Partial<Ad> & { id?: string }>({
+      query: ({ id, impressions, clicks, ...body }) =>
+        id ? { url: `/ads/${id}`, method: "PUT", body } : { url: "/ads", method: "POST", body },
+      invalidatesTags: [{ type: "Ad", id: "LIST" }],
+    }),
+    deleteAd: builder.mutation<{ message: string }, string>({
+      query: (id) => ({ url: `/ads/${id}`, method: "DELETE" }),
+      invalidatesTags: [{ type: "Ad", id: "LIST" }],
+    }),
+
+    // --- Contact inbox ---------------------------------------------------------
+    getContactMessages: builder.query<ContactMessage[], void>({ query: () => "/contact", providesTags: [{ type: "Contact", id: "LIST" }] }),
+    markContactRead: builder.mutation<ContactMessage, string>({
+      query: (id) => ({ url: `/contact/${id}/read`, method: "PATCH" }),
+      invalidatesTags: [{ type: "Contact", id: "LIST" }],
+    }),
+    deleteContactMessage: builder.mutation<{ message: string }, string>({
+      query: (id) => ({ url: `/contact/${id}`, method: "DELETE" }),
+      invalidatesTags: [{ type: "Contact", id: "LIST" }],
+    }),
+
+    // --- Newsletter ---------------------------------------------------------
+    getSubscribers: builder.query<NewsletterSubscriber[], void>({ query: () => "/newsletter", providesTags: [{ type: "Newsletter", id: "SUBS" }] }),
+    getNewsletterPreview: builder.query<{ subject: string; html: string; storyCount: number }, void>({
+      query: () => "/newsletter/preview",
+      providesTags: [{ type: "Newsletter", id: "PREVIEW" }],
+    }),
+    getNewsletterIssues: builder.query<NewsletterIssue[], void>({ query: () => "/newsletter/issues", providesTags: [{ type: "Newsletter", id: "ISSUES" }] }),
+    sendNewsletter: builder.mutation<{ sent: number; stories?: number; reason?: string }, void>({
+      query: () => ({ url: "/newsletter/send", method: "POST" }),
+      invalidatesTags: [{ type: "Newsletter", id: "ISSUES" }],
+    }),
+
+    // --- Membership ---------------------------------------------------------
+    getMembershipPlans: builder.query<MembershipPlans, void>({ query: () => "/membership/plans" }),
+    getMyMembership: builder.query<{ active: boolean; membershipExpiresAt: string | null; payments: Payment[] }, void>({
+      query: () => "/membership/me",
+      providesTags: [{ type: "Membership", id: "ME" }],
+    }),
+    submitPayment: builder.mutation<
+      { status: string; message?: string; membershipExpiresAt?: string },
+      { plan: "MONTHLY" | "YEARLY"; method: PaymentMethod; phone: string; reference: string }
+    >({
+      query: (body) => ({ url: "/membership/payments", method: "POST", body }),
+      invalidatesTags: [{ type: "Membership", id: "ME" }, "Me"],
+    }),
+    getPayments: builder.query<Payment[], string | void>({
+      query: (status) => ({ url: "/membership/payments", params: status ? { status } : undefined }),
+      providesTags: [{ type: "Payment", id: "LIST" }],
+    }),
+    reviewPayment: builder.mutation<{ status: string }, { id: string; status: "PAID" | "REJECTED" }>({
+      query: ({ id, status }) => ({ url: `/membership/payments/${id}`, method: "PATCH", body: { status } }),
+      invalidatesTags: [{ type: "Payment", id: "LIST" }],
+    }),
+
     // --- Media ---------------------------------------------------------
     // formData must contain the file under field name "image", plus
     // optionally "name" (custom title) and "articleId" (link immediately).
@@ -241,6 +339,28 @@ export const {
   useGetArticleRevisionsQuery,
   useGetCommentsQuery,
   useCreateCommentMutation,
+  useGetLiveUpdatesQuery,
+  useCreateLiveUpdateMutation,
+  useDeleteLiveUpdateMutation,
+  useGetVideosAdminQuery,
+  useSyncVideosMutation,
+  useSetVideoHiddenMutation,
+  useCreateArticleFromVideoMutation,
+  useGetAdsQuery,
+  useSaveAdMutation,
+  useDeleteAdMutation,
+  useGetContactMessagesQuery,
+  useMarkContactReadMutation,
+  useDeleteContactMessageMutation,
+  useGetSubscribersQuery,
+  useGetNewsletterPreviewQuery,
+  useGetNewsletterIssuesQuery,
+  useSendNewsletterMutation,
+  useGetMembershipPlansQuery,
+  useGetMyMembershipQuery,
+  useSubmitPaymentMutation,
+  useGetPaymentsQuery,
+  useReviewPaymentMutation,
   useUploadImageMutation,
   useGetImagesQuery,
   useDeleteImageMutation,
