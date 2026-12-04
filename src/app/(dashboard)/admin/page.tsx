@@ -24,6 +24,31 @@ const SECTIONS = [
     description: "Ona na simamia picha zote zilizopakiwa.",
   },
   {
+    href: "/admin/youtube",
+    title: "Kishamba TV",
+    description: "Video za YouTube zinazoingia kwenye tovuti — ficha au zigeuze kuwa habari.",
+  },
+  {
+    href: "/admin/ads",
+    title: "Matangazo",
+    description: "Kampeni za watangazaji, nafasi, muda, impressions na clicks.",
+  },
+  {
+    href: "/admin/newsletter",
+    title: "Jarida",
+    description: "Wasajili, hakikisho la jarida la kila siku na kutuma.",
+  },
+  {
+    href: "/admin/messages",
+    title: "Ujumbe",
+    description: "Ujumbe kutoka fomu ya Wasiliana Nasi.",
+  },
+  {
+    href: "/admin/payments",
+    title: "Malipo",
+    description: "Thibitisha malipo ya uanachama ya simu (M-Pesa, Tigo Pesa, Airtel Money).",
+  },
+  {
     href: "/newsroom",
     title: "Newsroom",
     description: "Bodi ya uhariri — rasimu, ukaguzi, uchapishaji.",

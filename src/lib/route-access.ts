@@ -15,6 +15,12 @@ const ADMIN_SECTION_PERMISSIONS: { prefix: string; permissions: Permission[] }[]
   { prefix: "/admin/categories", permissions: [PERMISSIONS.CATEGORY_MANAGE] },
   { prefix: "/admin/tags", permissions: [PERMISSIONS.TAG_MANAGE] },
   { prefix: "/admin/media", permissions: [PERMISSIONS.MEDIA_UPLOAD, PERMISSIONS.MEDIA_MANAGE] },
+  { prefix: "/admin/youtube", permissions: [PERMISSIONS.ARTICLE_PUBLISH, PERMISSIONS.SOCIAL_PUBLISH] },
+  { prefix: "/admin/newsletter", permissions: [PERMISSIONS.USER_MANAGE, PERMISSIONS.SOCIAL_PUBLISH] },
+  // Ads, reader messages and payments are business admin (ADMIN/SUPER_ADMIN).
+  { prefix: "/admin/ads", permissions: [PERMISSIONS.USER_MANAGE] },
+  { prefix: "/admin/messages", permissions: [PERMISSIONS.USER_MANAGE] },
+  { prefix: "/admin/payments", permissions: [PERMISSIONS.USER_MANAGE] },
 ];
 
 // The /admin index page just links out to the sections above, so anyone who
