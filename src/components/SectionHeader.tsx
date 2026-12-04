@@ -5,16 +5,26 @@ import Link from "next/link";
 export default function SectionHeader({
   title,
   href,
+  as: Tag = "h2",
 }: {
   title: string;
   href?: string;
+  as?: "h1" | "h2";
 }) {
   return (
-    <div className="mb-4 flex items-center justify-between border-b-2 border-secondary-500 pb-2">
-      <h2 className="font-serif text-xl font-bold uppercase tracking-wide text-ink">{title}</h2>
+    <div className="mb-4 flex items-center justify-between border-t-4 border-primary-500 pt-2">
+      <Tag className="font-serif text-xl font-bold text-ink">
+        {href ? (
+          <Link href={href} className="hover:text-primary-600">
+            {title}
+          </Link>
+        ) : (
+          title
+        )}
+      </Tag>
       {href && (
         <Link href={href} className="text-sm font-medium text-primary-600 hover:underline">
-          See all
+          Zaidi ›
         </Link>
       )}
     </div>

@@ -9,28 +9,32 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Brand palette sampled from the Kishamba Media logo:
+        // red #E1202B, navy #101342, white.
         primary: {
-          DEFAULT: "#F37028",
-          50: "#FEF3EC",
-          100: "#FCE3D0",
-          200: "#F9C7A1",
-          300: "#F6AB72",
-          400: "#F48F4A",
-          500: "#F37028", // brand primary
-          600: "#D6551A",
-          700: "#A84315",
-          800: "#7A3110",
-          900: "#4C1F0A",
+          DEFAULT: "#E1202B",
+          50: "#FDECED",
+          100: "#FAD1D3",
+          200: "#F4A3A7",
+          300: "#EE747B",
+          400: "#E8464F",
+          500: "#E1202B", // brand red
+          600: "#C01A24",
+          700: "#9C151D",
+          800: "#771016",
+          900: "#520B0F",
         },
         secondary: {
-          DEFAULT: "#31404B", // dark neutral, kept from the old App.css set — pairs well with orange
-          50: "#EEF1F2",
-          500: "#31404B",
-          900: "#151B1F",
+          DEFAULT: "#101342", // brand navy
+          50: "#ECEDF5",
+          100: "#D5D7E8",
+          500: "#454A6E", // muted navy for meta text — 7:1 on paper
+          700: "#1D2163",
+          900: "#101342", // footer / masthead navy
         },
-        breaking: "#FFCC00", // demoted accent — Breaking News ticker only, nowhere else
-        ink: "#1A1A1A",
-        paper: "#FAFAF9",
+        breaking: "#E1202B", // breaking = brand red (white text on it)
+        ink: "#0E1030",
+        paper: "#FAFAFC",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],

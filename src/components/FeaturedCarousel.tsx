@@ -33,7 +33,7 @@ export default function FeaturedCarousel({ articles }: FeaturedCarouselProps) {
   if (articles.length === 0) return null;
 
   const current = articles[index];
-  const heroImage = current.images[0]?.url;
+  const heroImage = current.coverImageUrl;
 
   const goTo = (i: number) => setIndex(((i % articles.length) + articles.length) % articles.length);
 

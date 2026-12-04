@@ -1,5 +1,5 @@
 const TONES = {
-  breaking: "bg-breaking text-ink",
+  breaking: "bg-breaking text-white",
   category: "bg-primary-50 text-primary-700",
   neutral: "bg-secondary-50 text-secondary-500",
 };

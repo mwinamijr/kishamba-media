@@ -30,3 +30,56 @@ select:focus-visible,
   @apply sr-only focus:not-sr-only;
   @apply fixed left-4 top-4 z-50 rounded bg-primary-500 px-4 py-2 text-sm font-medium text-white;
 }
+
+/* --- Newsroom UI additions ------------------------------------------- */
+
+/* Pulsing red dot for LIVE stories */
+.live-dot {
+  @apply relative inline-block h-2 w-2 rounded-full bg-red-600;
+}
+.live-dot::after {
+  content: "";
+  @apply absolute inset-0 rounded-full bg-red-600;
+  animation: live-pulse 1.6s ease-out infinite;
+}
+@keyframes live-pulse {
+  from { transform: scale(1); opacity: 0.7; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+/* Breaking-news ticker: the list is rendered twice and slid by 50%, so the
+   loop is seamless. Pauses on hover/focus; static for reduced motion. */
+.ticker-track {
+  animation: ticker 45s linear infinite;
+}
+.ticker-mask:hover .ticker-track,
+.ticker-mask:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track, .live-dot::after { animation: none; }
+}
+
+/* Article body typography (no @tailwindcss/typography dependency) */
+.article-body {
+  @apply font-serif text-[1.125rem] leading-8 text-ink;
+}
+.article-body > * + * {
+  @apply mt-5;
+}
+.article-body h2 {
+  @apply pt-2 font-sans text-xl font-bold text-ink;
+}
+.article-body blockquote {
+  @apply border-l-4 border-primary-500 pl-4 text-xl italic text-secondary-500;
+}
+.article-body a {
+  @apply text-primary-600 underline;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
